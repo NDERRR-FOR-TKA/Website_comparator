@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMK Negeri Surabaya – Perbandingan Jurusan & SPMB</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --tag-bg: #1e2d45;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'DM Sans', sans-serif; min-height:100vh; overflow-x:hidden;
+  }
+
+  /* ── Drifting grid bg ── */
+  .bg-grid {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size:40px 40px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift {
+    to { background-position: 40px 40px; }
+  }
+
+  /* ── Particles canvas ── */
+  #particles { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+  /* ── Ambient glow blobs ── */
+  .glow-blob { position:fixed; border-radius:50%; filter:blur(100px); pointer-events:none; z-index:0; opacity:0.16; animation: blobFloat 12s ease-in-out infinite alternate; }
+  .glow-blob.a { width:500px; height:500px; background:var(--accent3); top:-150px; left:-100px; }
+  .glow-blob.b { width:400px; height:400px; background:var(--accent); bottom:-100px; right:-100px; animation-delay:-6s; }
+  @keyframes blobFloat { to { transform: translate(40px,30px) scale(1.1); } }
+
+  /* ── Scan line on load ── */
+  .scan-line {
+    position:fixed; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    z-index:999; animation: scan 1.5s ease forwards;
+  }
+  @keyframes scan { to { top:100%; opacity:0; } }
+
+  .container { max-width:1100px; margin:0 auto; padding:2rem 1.5rem; position:relative; z-index:1; }
+
+  /* ── Header ── */
+  header { text-align:center; padding:3.5rem 0 2rem; }
+
+  .badge {
+    display:inline-block;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    color:white; font-family:'Syne',sans-serif; font-size:0.7rem;
+    font-weight:700; letter-spacing:0.2em; text-transform:uppercase;
+    padding:0.35rem 1rem; border-radius:50px; margin-bottom:1.2rem;
+    opacity:0; transform:translateY(-14px);
+    animation: slideDown 0.6s 0.2s ease forwards;
+  }
+  @keyframes slideDown { to { opacity:1; transform:translateY(0); } }
+
+  h1 {
+    font-family:'Syne',sans-serif; font-size:clamp(1.8rem,5vw,3rem);
+    font-weight:800; line-height:1.1;
+    background: linear-gradient(135deg,#ffffff 30%, var(--accent));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    margin-bottom:0.8rem;
+    opacity:0; animation: fadeInUp 0.7s 0.5s ease forwards;
+  }
+
+  /* ── Typewriter ── */
+  .subtitle {
+    color:var(--muted); font-size:0.95rem;
+    max-width:520px; margin:0 auto 2rem; line-height:1.6; min-height:3rem;
+    opacity:0; animation: fadeInUp 0.7s 0.8s ease forwards;
+  }
+  .tw-cursor::after { content:'|'; color:var(--accent); animation: blink 0.7s step-end infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-bottom:2rem;
+    opacity:0; animation: fadeInUp 0.7s 1.5s ease forwards;
+  }
+  .stat-chip {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:10px; padding:0.6rem 1.4rem; text-align:center;
+    position:relative; overflow:hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .stat-chip:hover { border-color:var(--accent); box-shadow:0 0 20px rgba(0,212,255,0.15); }
+  .stat-chip::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg, transparent 60%, rgba(0,212,255,0.07));
+  }
+  .stat-chip .num { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; color:var(--accent); display:block; }
+  .stat-chip .lbl { font-size:0.72rem; color:var(--muted); }
+
+  /* ── Note banner ── */
+  .note-banner {
+    background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(0,212,255,0.06));
+    border:1px solid rgba(0,212,255,0.2); border-radius:14px;
+    padding:1.1rem 1.4rem; margin-bottom:2rem;
+    display:flex; gap:0.8rem; align-items:flex-start;
+    opacity:0; animation: fadeInUp 0.7s 1.8s ease forwards;
+  }
+  .note-banner .icon { font-size:1.3rem; flex-shrink:0; margin-top:0.1rem; }
+  .note-banner p { font-size:0.82rem; color:#94a3b8; line-height:1.6; }
+  .note-banner strong { color:var(--accent); }
+
+  /* ── Filter bar ── */
+  .filter-bar {
+    display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:center; margin-bottom:2rem;
+    opacity:0; animation: fadeInUp 0.7s 2s ease forwards;
+  }
+  .filter-btn {
+    background:var(--card); border:1px solid var(--border);
+    color:var(--muted); font-family:'DM Sans',sans-serif; font-size:0.82rem;
+    font-weight:500; padding:0.45rem 1rem; border-radius:50px; cursor:pointer;
+    position:relative; overflow:hidden; transition:color 0.25s;
+  }
+  .filter-btn::after {
+    content:''; position:absolute; inset:0;
+    background:var(--accent); opacity:0; transform:scale(0);
+    border-radius:50px; transition: transform 0.3s ease, opacity 0.3s;
+  }
+  .filter-btn:hover::after, .filter-btn.active::after { transform:scale(1); opacity:1; }
+  .filter-btn span { position:relative; z-index:1; }
+  .filter-btn:hover span, .filter-btn.active span { color:#000; font-weight:600; }
+
+  /* ── Search ── */
+  .search-wrap {
+    max-width:380px; margin:0 auto 2.5rem; position:relative;
+    opacity:0; animation: fadeInUp 0.7s 2.1s ease forwards;
+  }
+  .search-wrap input {
+    width:100%; background:var(--card); border:1px solid var(--border);
+    color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.9rem;
+    padding:0.7rem 1rem 0.7rem 2.8rem; border-radius:10px; outline:none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-wrap input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,212,255,0.12); }
+  .search-wrap::before { content:'🔍'; position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); font-size:0.85rem; }
+
+  /* ── Cards ── */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:1.2rem; }
+
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; cursor:pointer;
+    position:relative;
+    opacity:0; transform:translateY(32px);
+    transition: opacity 0.6s ease, transform 0.6s ease,
+                border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card.visible { opacity:1; transform:translateY(0); }
+  .card:hover { border-color:var(--accent); box-shadow:0 0 35px rgba(0,212,255,0.13); transform:translateY(-5px) !important; }
+
+  /* shimmer sweep on hover */
+  .card::after {
+    content:''; position:absolute; top:-50%; left:-75%;
+    width:50%; height:200%;
+    background:linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.05) 50%, transparent 60%);
+    transform:skewX(-20deg); transition:left 0.5s ease; pointer-events:none;
+  }
+  .card:hover::after { left:125%; }
+
+  .card-header {
+    padding:1.2rem 1.3rem 0.9rem; border-bottom:1px solid var(--border);
+    display:flex; align-items:flex-start; gap:1rem;
+  }
+  .school-num {
+    background:linear-gradient(135deg,var(--accent3),var(--accent));
+    color:white; font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem;
+    width:46px; height:46px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    transition: transform 0.3s ease;
+  }
+  .card:hover .school-num { transform:rotate(-6deg) scale(1.1); }
+
+  .school-info h2 { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; color:white; margin-bottom:0.2rem; }
+  .school-info .alamat { font-size:0.75rem; color:var(--muted); line-height:1.4; }
+
+  .card-body { padding:1rem 1.3rem 1.3rem; }
+
+  .section-label { font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); margin-bottom:0.6rem; }
+
+  .tags { display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:1rem; }
+  .tag {
+    background:var(--tag-bg); border:1px solid var(--border); color:var(--text);
+    font-size:0.73rem; padding:0.25rem 0.65rem; border-radius:6px; line-height:1.4;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .tag:hover { transform:scale(1.06); background:#263352; }
+  .tag.tech       { border-left:3px solid #ff6b35; }
+  .tag.bisnis     { border-left:3px solid #10b981; }
+  .tag.pariwisata { border-left:3px solid #f59e0b; }
+  .tag.seni       { border-left:3px solid #ec4899; }
+  .tag.maritim    { border-left:3px solid #3b82f6; }
+
+  .spmb-info {
+    background:rgba(0,212,255,0.05); border:1px solid rgba(0,212,255,0.18);
+    border-radius:10px; padding:0.75rem 1rem;
+    transition: background 0.3s;
+  }
+  .card:hover .spmb-info { background:rgba(0,212,255,0.09); }
+  .spmb-info .spmb-title { font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); margin-bottom:0.4rem; }
+  .spmb-info p { font-size:0.78rem; color:#94a3b8; line-height:1.5; }
+  .spmb-info .nilai { font-family:'Syne',sans-serif; font-weight:700; color:var(--accent2); font-size:0.88rem; }
+
+  /* ── Scroll-to-top ── */
+  #scrollTop {
+    position:fixed; bottom:1.8rem; right:1.8rem;
+    width:44px; height:44px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent3),var(--accent));
+    border:none; cursor:pointer; z-index:100;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.2rem; color:white;
+    box-shadow:0 4px 20px rgba(0,212,255,0.35);
+    opacity:0; transform:scale(0.6);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  #scrollTop.show { opacity:1; transform:scale(1); }
+  #scrollTop:hover { transform:scale(1.12) !important; }
+
+  /* ── Footer ── */
+  footer { text-align:center; padding:2.5rem 0 1rem; color:var(--muted); font-size:0.75rem; }
+
+  @keyframes fadeInUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .hidden { display:none !important; }
+
+  @media (max-width:600px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div class="scan-line"></div>
+<div class="bg-grid"></div>
+<canvas id="particles"></canvas>
+<div class="glow-blob a"></div>
+<div class="glow-blob b"></div>
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<div class="container">
+  <header>
+    <div class="badge">📍 Kota Surabaya — Jawa Timur</div>
+    <h1>SMK Negeri Surabaya</h1>
+    <p class="subtitle"><span class="tw-cursor" id="twTarget"></span></p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-chip"><span class="num" data-target="10">0</span><span class="lbl">SMK Negeri</span></div>
+    <div class="stat-chip"><span class="num" data-target="60">0</span><span class="lbl">Jurusan / Konsentrasi</span></div>
+    <div class="stat-chip"><span class="num" data-target="5">0</span><span class="lbl">Bidang Keahlian</span></div>
+  </div>
+
+  <div class="note-banner">
+    <div class="icon">ℹ️</div>
+    <p><strong>Catatan SPMB:</strong> SMK Negeri Surabaya masuk sistem <strong>SPMB Jawa Timur (spmbjatim.net)</strong>. Nilai seleksi dihitung dari <strong>rerata rapor semester 1–5 + indeks sekolah asal</strong>. Tidak ada "nilai minimum" resmi yang tetap — kelulusan tergantung <strong>persaingan antar pendaftar</strong> tiap tahunnya. Jalur: Domisili, Afirmasi, Prestasi, dan Mutasi.</p>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCards('all',this)"><span>Semua</span></button>
+    <button class="filter-btn" onclick="filterCards('teknologi',this)"><span>🔧 Teknologi</span></button>
+    <button class="filter-btn" onclick="filterCards('bisnis',this)"><span>💼 Bisnis</span></button>
+    <button class="filter-btn" onclick="filterCards('pariwisata',this)"><span>🏨 Pariwisata</span></button>
+    <button class="filter-btn" onclick="filterCards('seni',this)"><span>🎨 Seni</span></button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Cari sekolah atau jurusan..." oninput="searchCards()">
+  </div>
+
+  <div class="grid" id="grid">
+
+    <div class="card" data-kategori="teknologi bisnis">
+      <div class="card-header">
+        <div class="school-num">1</div>
+        <div class="school-info"><h2>SMK Negeri 1 Surabaya</h2><div class="alamat">📍 Jl. SMEA No. 4, Wonokromo · ☎ 031-8292038</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag tech">Rekayasa Perangkat Lunak</span>
+          <span class="tag tech">Teknik Komputer & Jaringan</span>
+          <span class="tag tech">Multimedia</span>
+          <span class="tag tech">Desain Komunikasi Visual</span>
+          <span class="tag tech">Teknik Produksi & Penyiaran TV</span>
+          <span class="tag bisnis">Akuntansi & Keuangan Lembaga</span>
+          <span class="tag bisnis">Otomatisasi & Tata Kelola Perkantoran</span>
+          <span class="tag bisnis">Bisnis Daring & Pemasaran</span>
+          <span class="tag pariwisata">Perhotelan</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Nilai masuk sangat kompetitif — dominan TI & bisnis. <span class="nilai">Estimasi rapor: 85–90+</span></p></div>
+      </div>
+    </div>
+
+    <div class="card" data-kategori="teknologi">
+      <div class="card-header">
+        <div class="school-num">2</div>
+        <div class="school-info"><h2>SMK Negeri 2 Surabaya</h2><div class="alamat">📍 Jl. Tentara Genie Pelajar 26, Sawahan · ☎ 031-5343708</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag tech">Teknik Konstruksi Kayu</span>
+          <span class="tag tech">Desain Pemodelan & Informasi Bangunan (BIM)</span>
+          <span class="tag tech">Teknik Instalasi Tenaga Listrik</span>
+          <span class="tag tech">Teknik Pemesinan</span>
+          <span class="tag tech">Teknik Kendaraan Ringan Otomotif</span>
+          <span class="tag tech">Teknik & Bisnis Sepeda Motor</span>
+          <span class="tag tech">Teknik Audio Video</span>
+          <span class="tag tech">Pengembangan Perangkat Lunak & Gim</span>
+          <span class="tag tech">Teknik Jaringan Komputer & Telekomunikasi</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Fokus teknologi & teknik. <span class="nilai">Estimasi rapor: 82–88</span>. Jalur prestasi kompetitif terutama TKJ & RPL.</p></div>
+      </div>
+    </div>
+
+    <div class="card" data-kategori="teknologi">
+      <div class="card-header">
+        <div class="school-num">3</div>
+        <div class="school-info"><h2>SMK Negeri 3 Surabaya</h2><div class="alamat">📍 Jl. A. Yani No. 319, Gayungan · ☎ 031-8412886</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag tech">Teknik Konstruksi & Properti</span>
+          <span class="tag tech">Desain Pemodelan & Informasi Bangunan</span>
+          <span class="tag tech">Teknik Audio Video</span>
+          <span class="tag tech">Teknik Instalasi Tenaga Listrik</span>
+          <span class="tag tech">Teknik Kendaraan Ringan Otomotif</span>
+          <span class="tag tech">Teknik Pemesinan</span>
+          <span class="tag tech">Desain Komunikasi Visual</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Spesialisasi bangunan & otomotif. <span class="nilai">Estimasi rapor: 80–86</span>. Daftar via spmbjatim.net.</p></div>
+      </div>
+    </div>
+
+    <div class="card" data-kategori="bisnis pariwisata">
+      <div class="card-header">
+        <div class="school-num">4</div>
+        <div class="school-info"><h2>SMK Negeri 4 Surabaya</h2><div class="alamat">📍 Jl. Kranggan No. 81–101, Sawahan · ☎ 031-5345788</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag bisnis">Akuntansi & Keuangan Lembaga</span>
+          <span class="tag bisnis">Otomatisasi & Tata Kelola Perkantoran</span>
+          <span class="tag bisnis">Bisnis Daring & Pemasaran</span>
+          <span class="tag pariwisata">Usaha Jasa Pariwisata</span>
+          <span class="tag tech">Multimedia</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Fokus bisnis & pariwisata. <span class="nilai">Estimasi rapor: 80–85</span>. Persaingan sedang.</p></div>
+      </div>
+    </div>
+
+    <div class="card" data-kategori="teknologi">
+      <div class="card-header">
+        <div class="school-num">5</div>
+        <div class="school-info"><h2>SMK Negeri 5 Surabaya</h2><div class="alamat">📍 Jl. Mayjend Prof. Mustopo 167–169, Gubeng · ☎ 031-5934888</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag tech">Teknik Gambar Bangunan</span>
+          <span class="tag tech">Teknik Audio Video</span>
+          <span class="tag tech">Teknik Instalasi Tenaga Listrik</span>
+          <span class="tag tech">Teknik Pemesinan</span>
+          <span class="tag tech">Teknik Kendaraan Ringan Otomotif</span>
+          <span class="tag tech">Kimia Industri</span>
+          <span class="tag tech">Kimia Analisis</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Unggulan kimia & teknik. <span class="nilai">Estimasi rapor: 81–87</span>. Kimia Industri langka & diminati.</p></div>
+      </div>
+    </div>
+
+    <div class="card" data-kategori="pariwisata">
+      <div class="card-header">
+        <div class="school-num">6</div>
+        <div class="school-info"><h2>SMK Negeri 6 Surabaya</h2><div class="alamat">📍 Jl. Margorejo, Wonocolo · ☎ 031-8438267</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag pariwisata">Akomodasi Perhotelan</span>
+          <span class="tag pariwisata">Tata Kecantikan Rambut</span>
+          <span class="tag pariwisata">Tata Kecantikan Kulit</span>
+          <span class="tag pariwisata">Patiseri (Baking & Pastry)</span>
+          <span class="tag pariwisata">Jasa Boga (Restoran)</span>
+          <span class="tag pariwisata">Tata Busana</span>
+          <span class="tag tech">Multimedia</span>
+          <span class="tag pariwisata">Usaha Perjalanan Wisata</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Spesialis perhotelan & pariwisata. <span class="nilai">Estimasi rapor: 79–84</span>. Ada tes praktik bakat & minat.</p></div>
+      </div>
+    </div>
+
+    <div class="card" data-kategori="teknologi bisnis">
+      <div class="card-header">
+        <div class="school-num">7</div>
+        <div class="school-info"><h2>SMK Negeri 7 Surabaya</h2><div class="alamat">📍 Jl. Pawiyatan No. 2, Wonokromo · ☎ 031-8292283</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag tech">Teknik Gambar Bangunan</span>
+          <span class="tag tech">Teknik Instalasi Tenaga Listrik</span>
+          <span class="tag tech">Teknik Audio Video</span>
+          <span class="tag tech">Teknik Pemesinan</span>
+          <span class="tag tech">Teknik Kendaraan Ringan</span>
+          <span class="tag tech">Multimedia</span>
+          <span class="tag bisnis">Akuntansi</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Kombinasi teknik & bisnis. <span class="nilai">Estimasi rapor: 79–85</span>. Jalur prestasi atau domisili.</p></div>
+      </div>
+    </div>
+
+    <div class="card" data-kategori="pariwisata">
+      <div class="card-header">
+        <div class="school-num">8</div>
+        <div class="school-info"><h2>SMK Negeri 8 Surabaya</h2><div class="alamat">📍 Jl. Kamboja No. 18–20, Genteng · ☎ 031-5342410</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag pariwisata">Perhotelan</span>
+          <span class="tag pariwisata">Jasa Boga</span>
+          <span class="tag pariwisata">Tata Kecantikan Rambut & Kulit</span>
+          <span class="tag pariwisata">Tata Busana</span>
+          <span class="tag tech">Multimedia</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Fokus hospitality. <span class="nilai">Estimasi rapor: 78–83</span>. SMK pariwisata favorit di Surabaya.</p></div>
+      </div>
+    </div>
+
+    <div class="card" data-kategori="bisnis pariwisata">
+      <div class="card-header">
+        <div class="school-num">10</div>
+        <div class="school-info"><h2>SMK Negeri 10 Surabaya</h2><div class="alamat">📍 Jl. Keputih Tegal, Sukolilo · ☎ 031-5939581</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag tech">Multimedia</span>
+          <span class="tag pariwisata">Usaha Perjalanan Wisata</span>
+          <span class="tag bisnis">Otomatisasi & Tata Kelola Perkantoran</span>
+          <span class="tag bisnis">Akuntansi & Keuangan Lembaga</span>
+          <span class="tag bisnis">Perbankan & Keuangan Mikro</span>
+          <span class="tag bisnis">Bisnis Daring & Pemasaran</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Jurusan perbankan & keuangan, cukup langka di Surabaya. <span class="nilai">Estimasi rapor: 79–85</span>.</p></div>
+      </div>
+    </div>
+
+    <div class="card" data-kategori="seni teknologi">
+      <div class="card-header">
+        <div class="school-num">12</div>
+        <div class="school-info"><h2>SMK Negeri 12 Surabaya</h2><div class="alamat">📍 Jl. Siwalan Kerto Permai 1-A, Wonocolo · ☎ 031-8436687</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Jurusan / Konsentrasi Keahlian</div>
+        <div class="tags">
+          <span class="tag seni">Seni Lukis</span><span class="tag seni">Seni Musik</span>
+          <span class="tag seni">Seni Tari</span><span class="tag seni">Seni Teater</span>
+          <span class="tag seni">Seni Karawitan</span><span class="tag seni">Seni Pedalangan</span>
+          <span class="tag seni">Desain Komunikasi Visual (DKV)</span><span class="tag seni">Animasi</span>
+          <span class="tag seni">Kriya Kayu</span><span class="tag seni">Kriya Logam</span>
+          <span class="tag seni">Kriya Tekstil</span><span class="tag seni">Kriya Kulit</span>
+          <span class="tag tech">Multimedia</span>
+          <span class="tag tech">Pengembangan Perangkat Lunak & Gim</span>
+          <span class="tag tech">Teknik Pemesinan</span>
+        </div>
+        <div class="spmb-info"><div class="spmb-title">Info SPMB</div><p>Satu-satunya SMK seni negeri di Surabaya. Jurusan seni: jalur <span class="nilai">Bakat & Minat — daftar langsung ke sekolah</span>, ada tes keterampilan.</p></div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Data bersumber dari situs resmi masing-masing sekolah & spmbjatim.net &nbsp;·&nbsp; Estimasi nilai bersifat referensi, bukan passing grade resmi</p>
+    <p style="margin-top:0.4rem;">Untuk info terkini, cek <strong style="color:var(--accent)">spmbjatim.net</strong> atau website masing-masing sekolah</p>
+  </footer>
+</div>
+
+<script>
+/* ── 1. TYPEWRITER ── */
+const phrases = [
+  "Daftar lengkap 10 SMK Negeri beserta jurusan & info SPMB.",
+  "Filter bidang, cari jurusan, bandingkan sekolah favoritmu.",
+  "Semua data dalam satu halaman — selamat memilih! 🎓"
+];
+let pi=0, ci=0, deleting=false;
+const tw = document.getElementById('twTarget');
+function typeLoop() {
+  const full = phrases[pi];
+  if (!deleting) {
+    tw.textContent = full.slice(0, ++ci);
+    if (ci === full.length) { deleting=true; setTimeout(typeLoop,2400); return; }
+  } else {
+    tw.textContent = full.slice(0, --ci);
+    if (ci === 0) { deleting=false; pi=(pi+1)%phrases.length; setTimeout(typeLoop,350); return; }
+  }
+  setTimeout(typeLoop, deleting ? 28 : 44);
+}
+setTimeout(typeLoop, 1300);
+
+/* ── 2. COUNTER ANIMATION ── */
+function animCount(el, target) {
+  let n=0; const step=Math.max(1,Math.ceil(target/28));
+  const t = setInterval(()=>{
+    n=Math.min(n+step,target);
+    el.textContent = n + (target===60?'+':'');
+    if(n>=target) clearInterval(t);
+  },45);
+}
+setTimeout(()=>{
+  document.querySelectorAll('.num[data-target]').forEach(el=>{
+    animCount(el, parseInt(el.dataset.target));
+  });
+},1900);
+
+/* ── 3. SCROLL REVEAL ── */
+const cards = document.querySelectorAll('.card');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const idx = [...cards].indexOf(e.target);
+      e.target.style.transitionDelay = `${(idx%3)*0.08}s`;
+      e.target.classList.add('visible');
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:0.1});
+cards.forEach(c=>obs.observe(c));
+
+/* ── 4. FLOATING PARTICLES ── */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W,H,dots=[];
+function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+resize(); addEventListener('resize',resize);
+for(let i=0;i<65;i++) dots.push({
+  x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+  r:Math.random()*1.4+0.4, vx:(Math.random()-.5)*0.28, vy:(Math.random()-.5)*0.28,
+  a:Math.random()*0.45+0.1
+});
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  dots.forEach(d=>{
+    ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,212,255,${d.a})`; ctx.fill();
+    d.x+=d.vx; d.y+=d.vy;
+    if(d.x<0||d.x>W) d.vx*=-1;
+    if(d.y<0||d.y>H) d.vy*=-1;
+  });
+  for(let i=0;i<dots.length;i++) for(let j=i+1;j<dots.length;j++){
+    const dx=dots[i].x-dots[j].x, dy=dots[i].y-dots[j].y;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<95){
+      ctx.beginPath(); ctx.moveTo(dots[i].x,dots[i].y); ctx.lineTo(dots[j].x,dots[j].y);
+      ctx.strokeStyle=`rgba(0,212,255,${0.07*(1-dist/95)})`; ctx.lineWidth=0.5; ctx.stroke();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+
+/* ── 5. SCROLL-TO-TOP ── */
+const topBtn = document.getElementById('scrollTop');
+addEventListener('scroll',()=>topBtn.classList.toggle('show',scrollY>400));
+
+/* ── 6. FILTER & SEARCH ── */
+function filterCards(k,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  cards.forEach(c=>{
+    const show = k==='all'||c.dataset.kategori.includes(k);
+    c.classList.toggle('hidden',!show);
+    if(show && !c.classList.contains('visible')) setTimeout(()=>c.classList.add('visible'),50);
+  });
+}
+function searchCards(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  cards.forEach(c=>{
+    const show=c.textContent.toLowerCase().includes(q);
+    c.classList.toggle('hidden',!show);
+    if(show && !c.classList.contains('visible')) setTimeout(()=>c.classList.add('visible'),50);
+  });
+}
+</script>
+</body>
+</html>
